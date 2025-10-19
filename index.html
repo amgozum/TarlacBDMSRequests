@@ -1,0 +1,1043 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <base target="_top">
+  <title>Tarlac BDMS Update Tracker</title> 
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      padding: 0;
+      margin: 0;
+      color: #333;
+      
+      /* BACKGROUND IMAGE STYLES: Ginawa munang gradient para gumana sa preview. */
+      /* KAPAG LIVE NA: Palitan ang linya sa ibaba gamit ang nakamention na URL: */
+      /* background-image: url('https://drive.google.com/uc?id=1My26E27p7ck_YmJSCxeIbENBZZc3DZ7S'); */
+      background: linear-gradient(135deg, #FFEB3B 0%, #D32F2F 50%, #1976D2 100%);
+      background-size: cover; 
+      background-attachment: fixed; 
+      background-position: center center;
+      background-repeat: no-repeat;
+      
+      padding: 20px;
+    }
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+      /* Ginawang slightly transparent ang background (rgba 0.9) */
+      background-color: rgba(255, 255, 255, 0.9); 
+      padding: 20px;
+      border-radius: 8px;
+      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
+      position: relative;
+      padding-top: 20px; 
+    }
+    /* Darker Blue for Title */
+    h1 {
+      color: #0D47A1; /* Deep Blue */
+      text-align: center;
+      margin-top: 0;
+      margin-bottom: 20px;
+      padding-top: 0;
+    }
+    
+    #output {
+      text-align: center;
+      padding: 15px;
+      font-size: 1.1em;
+      color: #666;
+    }
+    /* Style for the new label */
+    .action-label {
+        font-size: 1.2em;
+        font-weight: bold;
+        color: #333;
+        margin-bottom: 10px;
+        text-align: left;
+    }
+
+    /* Styles for the new buttons */
+    .button-container {
+        display: flex;
+        justify-content: center;
+        gap: 20px;
+        margin-bottom: 25px;
+        flex-wrap: wrap;
+    }
+    .app-btn {
+        padding: 12px 30px;
+        font-size: 1.1em;
+        font-weight: bold;
+        border: none;
+        border-radius: 6px;
+        cursor: pointer;
+        transition: all 0.15s ease;
+        text-align: center; 
+        width: 200px;
+    }
+    
+    /* Button 1: Update Request (Red with White Text & 3D Effect) */
+    .red-btn {
+        background-color: #D32F2F;
+        color: #FFFFFF;
+        box-shadow: 0 5px 0 0 #B71C1C;
+    }
+    .red-btn:hover {
+        background-color: #E53935;
+        box-shadow: 0 3px 0 0 #B71C1C;
+        transform: translateY(2px);
+    }
+    .red-btn:active {
+        background-color: #C62828;
+        box-shadow: none;
+        transform: translateY(5px);
+    }
+
+    /* Button 2: Update Status (Yellow with White Text & 3D Effect) */
+    .yellow-btn {
+        background-color: #FFC107;
+        color: #FFFFFF;
+        box-shadow: 0 5px 0 0 #FF8F00;
+    }
+    .yellow-btn:hover {
+        background-color: #FFD54F;
+        box-shadow: 0 3px 0 0 #FF8F00;
+        transform: translateY(2px);
+    }
+    .yellow-btn:active {
+        background-color: #FFA000;
+        box-shadow: none;
+        transform: translateY(5px);
+    }
+
+    /* Button 3: New Request (Dark Green with White Text & 3D Effect) */
+    .dark-green-btn {
+        background-color: #1B5E20; /* Dark Green */
+        color: #FFFFFF;
+        box-shadow: 0 5px 0 0 #0C3D10; /* Darker shadow */
+    }
+    .dark-green-btn:hover {
+        background-color: #2E7D32; /* Slightly lighter green on hover */
+        box-shadow: 0 3px 0 0 #0C3D10;
+        transform: translateY(2px);
+    }
+    .dark-green-btn:active {
+        background-color: #1A5220; /* Active green */
+        box-shadow: none;
+        transform: translateY(5px);
+    }
+    
+    /* BUTTON 4: Back to Menu (Blue) - NEW STYLE ADDED */
+    .blue-btn {
+        background-color: #1976D2; /* Default Blue */
+        color: #FFFFFF;
+        box-shadow: 0 5px 0 0 #0D47A1; /* Darker shadow */
+    }
+    .blue-btn:hover {
+        background-color: #2196F3; /* Slightly lighter blue on hover */
+        box-shadow: 0 3px 0 0 #0D47A1;
+        transform: translateY(2px);
+    }
+    .blue-btn:active {
+        background-color: #0D47A1; /* Active blue */
+        box-shadow: none;
+        transform: translateY(5px);
+    }
+
+    /* === FORM STYLES (UPDATED) === */
+    .form-grid {
+        display: grid;
+        grid-template-columns: 1fr; /* Default to single column for mobile */
+        gap: 20px;
+        margin-bottom: 20px;
+    }
+    @media (min-width: 600px) {
+        .form-grid {
+            grid-template-columns: 1fr 1fr; /* Two columns for larger screens */
+        }
+    }
+    .form-group label {
+        display: block;
+        font-weight: bold;
+        margin-bottom: 5px;
+    }
+    /* New style for the Update/Request Details label */
+    .update-label {
+        color: #0D47A1; /* Dark Blue */
+        display: block;
+        font-weight: bold;
+        margin-bottom: 5px;
+    }
+
+    .form-group select, 
+    .form-group input[type="text"], 
+    .form-group textarea { 
+        width: 100%;
+        padding: 10px;
+        border: 1px solid #ccc;
+        border-radius: 4px;
+        box-sizing: border-box; 
+        font-size: 1em; 
+    }
+    
+    /* Style for the Dynamic Details Grid */
+    #dynamicUpdateDetails.form-grid {
+        gap: 15px;
+        margin-bottom: 0;
+    }
+    @media (min-width: 600px) {
+        #dynamicUpdateDetails.form-grid {
+            grid-template-columns: 1fr 1fr; /* Two columns for Basic Info or Grantee update */
+        }
+    }
+
+    /* Style for the Submit button container - ADJUSTED FOR 3 BUTTONS */
+    #submitBtnContainer {
+        display: flex; 
+        justify-content: center; 
+        gap: 20px;
+        margin-top: 30px;
+        flex-wrap: wrap; /* Added for responsiveness */
+    }
+    
+    /* Style for all three main buttons */
+    #submitBtn, #newRequestBtn, #backToMenuBtn { 
+        width: 180px; 
+        padding: 15px;
+        font-size: 1.2em;
+        margin: 5px 0; /* Added margin for mobile spacing */
+    }
+    
+    /* Styles for the Modal Dialog */
+    .modal-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background-color: rgba(0, 0, 0, 0.5);
+        display: none; /* Hidden by default */
+        justify-content: center;
+        align-items: center;
+        z-index: 1000;
+    }
+
+    .modal-content {
+        background-color: white;
+        padding: 25px;
+        border-radius: 8px;
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        text-align: center;
+        width: 300px;
+    }
+
+    .modal-content h3 {
+        color: #0D47A1;
+        margin-top: 0;
+    }
+
+    .modal-buttons {
+        margin-top: 20px;
+        display: flex;
+        justify-content: space-around;
+        gap: 10px;
+    }
+  </style>
+</head>
+<body>
+
+<div class="container">
+
+  <!-- ============================================== -->
+  <!-- 1. MAIN VIEW (Initial screen with buttons) -->
+  <!-- ============================================== -->
+  <div id="mainView">
+    <h1>Tarlac BDMS Update Tracker</h1>
+    
+    <p class="action-label">Select an action</p>
+
+    <div class="button-container">
+      <button id="updateRequestBtn" class="app-btn red-btn">Update Request</button>
+      <button id="updateStatusBtn" class="app-btn yellow-btn">Update Status</button>
+    </div>
+
+    <div id="output">
+      <!-- Output space -->
+    </div>
+  </div>
+
+  <!-- ============================================== -->
+  <!-- 2. REQUEST FORM VIEW (Hidden initially) -->
+  <!-- ============================================== -->
+  <div id="requestFormView" style="display: none;">
+    <h1>Update Request</h1>
+    
+    <form id="updateRequestForm">
+      
+      <!-- TOP ROW: Location, Household ID, and Grantee Name (2x2 Grid) -->
+      <div class="form-grid">
+        
+        <!-- COLUMN 1, ROW 1: City/Municipality -->
+        <div class="form-group">
+          <label for="cityMunicipality">City/Municipality<span style="color: red;">*</span></label>
+          <select id="cityMunicipality" required>
+            <option value="" disabled selected>Select City/Municipality</option>
+            <!-- Options populated by JavaScript -->
+          </select>
+        </div>
+
+        <!-- COLUMN 2, ROW 1: Barangay -->
+        <div class="form-group">
+          <label for="barangay">Barangay<span style="color: red;">*</span></label>
+          <select id="barangay" required>
+            <option value="" disabled selected>Select Barangay</option>
+            <!-- Options will be populated dynamically based on City/Municipality -->
+          </select>
+        </div>
+
+        <!-- COLUMN 1, ROW 2: Household ID -->
+        <div class="form-group">
+          <label for="householdId">Household ID<span style="color: red;">*</span></label>
+          <input type="text" id="householdId" required placeholder="Type HH ID">
+        </div>
+        
+        <!-- COLUMN 2, ROW 2: Name of Grantee -->
+        <div class="form-group">
+          <label for="granteeName">Name of Grantee<span style="color: red;">*</span></label>
+          <input type="text" id="granteeName" required placeholder="Enter Grantee's Name">
+        </div>
+
+      </div>
+      
+      <!-- Type of Update (Full width) -->
+      <div class="form-group">
+        <label for="typeOfUpdate">Type of Update<span style="color: red;">*</span></label>
+        <select id="typeOfUpdate" required>
+            <option value="" disabled selected>Select Type of Update</option>
+            <option value="AdditionalMember">Additional Member/New Born</option>
+            <option value="BasicInformation">Basic Information</option>
+            <option value="ChangeAddress">Change Address</option>
+            <option value="ChangeGrantee">Change Grantee</option>
+            <option value="ChildrenReplacement">Child/ren Replacement</option>
+            <option value="Deceased">Deceased</option>
+            <option value="EducationalInformation">Educational Information</option>
+            <option value="HealthInformation">Health Information</option>
+            <option value="SelectionDeselection">Selection/Deselection</option>
+            <option value="WrongEntry">Wrong Entry</option>
+            <option value="NQD">NQD</option>
+            <option value="MovedOutHH">Moved Out HH</option>
+            <option value="MovedOutMM">Moved Out MM</option>
+            <option value="DuplicateHH">Duplicate HH</option>
+            <option value="DuplicateMM">Duplicate MM</option>
+            <option value="Reativation">Reativation</option>
+        </select>
+      </div>
+
+      <!-- DYNAMIC FIELD CONTAINER: Update/Request Details -->
+      <div class="form-group" id="updateDetailsContainer">
+          <!-- Default content will be loaded here by JavaScript -->
+      </div>
+      
+      <!-- REMARKS FIELD (Fixed) -->
+      <div class="form-group">
+          <label for="remarks">Remarks (if any)</label>
+          <textarea id="remarks" rows="4"></textarea>
+      </div>
+      
+      <!-- SUBMIT BUTTON, NEW REQUEST BUTTON, and BACK TO MENU BUTTON - ADDED BACK TO MENU -->
+      <div id="submitBtnContainer">
+        <button type="submit" id="submitBtn" class="app-btn red-btn">SUBMIT!</button>
+        <button type="button" id="newRequestBtn" class="app-btn dark-green-btn">NEW REQUEST</button>
+        <button type="button" id="backToMenuBtn" class="app-btn blue-btn">BACK TO MENU</button> 
+      </div>
+
+    </form>
+    
+  </div>
+  
+</div>
+
+<!-- MODAL STRUCTURE -->
+<div id="sameHouseholdModal" class="modal-overlay">
+    <div class="modal-content">
+        <h3>New Request</h3>
+        <p style="font-size: 1.1em; font-weight: 500;">Same Household?</p>
+        <div class="modal-buttons">
+            <button id="modalYesBtn" class="app-btn red-btn" style="width: 100px; padding: 10px;">Yes</button>
+            <button id="modalNoBtn" class="app-btn dark-green-btn" style="width: 100px; padding: 10px;">No</button>
+        </div>
+    </div>
+</div>
+
+<script>
+  // --- DATA (English) ---
+  const TARLAC_LOCATIONS = [
+    "City of Tarlac",
+    "Anao", "Bamban", "Camiling", "Capas", "Concepcion", 
+    "Gerona", "La Paz", "Mayantoc", "Moncada", "Paniqui", "Pura", 
+    "Ramos", "San Clemente", "San Jose", "San Manuel", "Santa Ignacia"
+  ];
+  
+  TARLAC_LOCATIONS.sort();
+
+  const TARLAC_BARANGAYS = {
+    "City_of_Tarlac": ["Aguso", "Alvindia Segundo", "Amucao", "Armenia", "Asturias", "Atioc", "Balanti", "Balete", "Balibago I", "Balibago Ii", "Balingcanaway", "Banaba", "Bantog", "Baras-Baras", "Batang-Batang", "Binauganan", "Bora", "Buenavista", "Buhilit", "Burot", "Calingcuan", "Capehan", "Carangian", "Care", "Central", "Culipat", "Cut-Cut I", "Cut-Cut Ii", "Dalayap", "Dela Paz", "Dolores", "Laoang", "Ligtasan", "Lourdes", "Mabini", "Maligaya", "Maliwalo", "Mapalacsiao", "Mapalad", "Matadero", "Matatalaib", "Paraiso", "Salapungan", "San Carlos", "San Francisco", "San Isidro", "San Jose", "San Jose De Urquico", "San Juan De Mata", "San Luis", "San Manuel", "San Miguel", "San Nicolas", "San Pablo", "San Pascual", "San Rafael", "San Roque", "San Sebastian", "San Vicente", "Santa Cruz", "Santa Maria", "Santo Cristo", "Santo Domingo", "Santo Niño", "Sapang Maragul", "Sapang Tagalog", "Sepung Calzada", "Sinait", "Suizo", "Tariji", "Tibag", "Tibagan", "Trinidad", "Ungot", "Villa Bacolor"],
+    "Anao": ["Baguindoc", "Bantog", "Campos", "Carmen", "Casili", "Don Ramon", "Hernando", "Rizal", "San Francisco East", "San Francisco West", "San Jose North", "San Jose South", "San Juan", "San Roque", "Santo Domingo", "Sinense", "Suaverdez"],
+    "Bamban": ["Anupul", "Banaba", "Bangcu", "Culubasa", "Dela Cruz", "La Paz", "Lourdes", "Malonzo", "San Nicolas", "San Pedro", "San Rafael", "San Roque", "San Vicente", "Santo Niño", "Virgen De Los Remedios"],
+    "Camiling": ["Anoling 1St", "Anoling 2Nd", "Anoling 3Rd", "Bacabac", "Bacsay", "Bancay 1St", "Bilad", "Birbira", "Bobon 1St", "Bobon 2Nd", "Bobon Caarosipan", "Cabanabaan", "Cacamilingan Norte", "Cacamilingan Sur", "Caniag", "Carael", "Cayaoan", "Cayasan", "Florida", "Lasong", "Libueg", "Malacampa", "Manaquem", "Manupeg", "Marawi", "Matubog", "Nagrambacan", "Nagserialan", "Palimbo Caarosipan", "Palimbo Proper", "Pao 1St", "Pao 2Nd", "Pao 3Rd", "Papaac", "Pindangan 1St", "Pindangan 2Nd", "Poblacion A", "Poblacion B", "Poblacion C", "Poblacion D", "Poblacion E", "Poblacion F", "Poblacion G", "Poblacion H", "Poblacion I", "Poblacion J", "San Isidro", "Sawat", "Sinilian 1st", "Sinilian 2nd", "Sinilian 3rd", "Sinilian Cacalibosoan", "Sinulatan 1st", "Sinulatan 2nd", "Sinulatan Cacalibosoan", "Sta. Maria", "Surgui 1st", "Surgui 2nd", "Surgui 3rd", "Tambugan", "Telbang", "Tuec"],
+    "Capas": ["Aranguren", "Bueno", "Cristo Rey", "Cubcub", "Cutcut 1St", "Cutcut 2Nd", "Dolores", "Estrada", "Lawy", "Manga", "Manlapig", "Maruglu", "O'Donnell", "Santa Juliana", "Santa Lucia", "Santa Rita", "Santo Domingo 1St", "Santo Domingo 2Nd", "Santo Rosario", "Talaga"],
+    "Concepcion": ["Alfonso", "Balutu", "Cafe", "Calius Gueco", "Caluluan", "Castillo", "Corazon De Jesus", "Culatingan", "Dungan", "Dutung-A-Matas", "Green Village", "Lilibangan", "Mabilog", "Magao", "Malupa", "Minane", "Panalicsian", "Pando", "Parang", "Parulung", "Pitagbunan", "San Agustin", "San Antonio", "San Bartolome", "San Francisco", "San Isidro", "San Jose", "San Juan", "San Martin", "San Nicolas", "San Nicolas Balas", "San Vicente", "Santa Cruz", "Santa Maria", "Santa Monica", "Santa Rita", "Santa Rosa", "Santiago", "Santo Cristo", "Santo Niño", "Santo Rosario", "Talimunduc Marimla", "Talimunduc San Miguel", "Telabanca", "Tinang"],
+    "Gerona": ["Abagon", "Amacalan", "Apsayan", "Ayson", "Bawa", "Buenlag", "Bularit", "Calayaan", "Carbonel", "Cardona", "Caturay", "Danzo", "Dicolor", "Don Basilio", "Luna", "Mabini", "Magaspac", "Malayep", "Matapitap", "Matayuncab", "New Salem", "Oloybuaya", "Padapada", "Parsolingan", "Pinasling", "Plastado", "Poblacion 1", "Poblacion 2", "Poblacion 3", "Quezon", "Rizal", "Salapungan", "San Agustin", "San Antonio", "San Bartolome", "San Jose", "Santa Lucia", "Santiago", "Sembrano", "Singat", "Sulipa", "Tagumbao", "Tangcaran", "Villa Paz"],
+    "La_Paz": ["Balanoy", "Bantog-Caricutan", "Caramutan", "Caut", "Comillas", "Dumarais", "Guevara", "Kapanikian", "La Purisima", "Lara", "Laungcupang", "Lomboy", "Macalong", "Matayumtayum", "Mayang", "Motrico", "Paludpud", "Rizal", "San Isidro", "San Roque", "Sierra"],
+    "Mayantoc": ["Ambalingit", "Baybayaoas", "Bigbiga", "Binbinaca", "Calabtangan", "Caocaoayan", "Carabaoan", "Cubcub", "Gayonggayong", "Gossood", "Labney", "Lawac", "Lubigan", "Mamonit", "Maniniog", "Mapandan", "Nambalan", "Pedro L. Quines", "Pitombayog", "Poblacion Norte", "Poblacion Sur", "Rotrottooc", "San Bartolome", "San Jose", "Taldiapan", "Tangcarang"],
+    "Moncada": ["Ablang-Sapang", "Aringin", "Atencio", "Banaoang East", "Banaoang West", "Baquero Norte", "Baquero Sur", "Burgos", "Calamay", "Calapan", "Camangaan East", "Camangaan West", "Camposanto 1 - Norte", "Camposanto 1 - Sur", "Camposanto 2", "Capaoayan", "Lapsing", "Mabini", "Maluac", "Poblacion 1", "Poblacion 2", "Poblacion 3", "Poblacion 4", "Rizal", "San Juan", "San Julian", "San Leon", "San Pedro", "San Roque", "Santa Lucia East", "Santa Lucia West", "Santa Maria", "Santa Monica", "Tolega Norte", "Tolega Sur", "Tubectubang", "Villa"],
+    "Paniqui": ["Abogado", "Acocolao", "Aduas", "Apulid", "Balaoang", "Barang", "Brillante", "Burgos", "Cabayaoasan", "Canan", "Carino", "Cayanga", "Colibangbang", "Coral", "Dapdap", "Estacion", "Mabilang", "Manaois", "Matalapitap", "Nagmisaan", "Nancamarinan", "Nipaco", "Patalan", "Poblacion Norte", "Poblacion Sur", "Rang-Ayan", "Salumague", "Samput", "San Carlos", "San Isidro", "San Juan De Milla", "Santa Ines", "Sinigpit", "Tablang", "Ventenilla"],
+    "Pura": ["Balite", "Buenavista", "Cadanglaan", "Estipona", "Linao", "Maasin", "Matindeg", "Maungib", "Naya", "Nilasin 1St", "Nilasin 2Nd", "Poblacion 1", "Poblacion 2", "Poblacion 3", "Poroc", "Singat"],
+    "Ramos": ["Coral-Iloco", "Guiteb", "Pance", "Poblacion Center", "Poblacion North", "Poblacion South", "San Juan", "San Raymundo", "Toledo"],
+    "San_Clemente": ["Balloc", "Bamban", "Casipo", "Catagudingan", "Daldalayap", "Doclong 1", "Doclong 2", "Maasin", "Nagsabaran", "Pit-Ao", "Poblacion Norte", "Poblacion Sur"],
+    "San_Jose": ["Burgos", "David", "Iba", "Labney", "Lawacamulag", "Lubigan", "Maamot", "Mababanaba", "Moriones", "Pao", "San Juan De Valdez", "Sula", "Villa Aglipay"],
+    "San_Manuel": ["Colubot", "Lanat", "Legaspi", "Mangandingay", "Matarannoc", "Pacpaco", "Poblacion", "Salcedo", "San Agustin", "San Felipe", "San Jacinto", "San Miguel", "San Narciso", "San Vicente", "Santa Maria"],
+    "Santa_Ignacia": ["Baldios", "Botbotones", "Caanamongan", "Cabaruan", "Cabugbugan", "Caduldulaoan", "Calipayan", "Macaguing", "Nambalan", "Padapada", "Pilpila", "Pinpinas", "Poblacion East", "Poblacion West", "Pugo-Cecilio", "San Francisco", "San Sotero", "San Vicente", "Santa Ines Centro", "Santa Ines East", "Santa Ines West", "Taguiporo", "Timmaguab", "Vargas"]
+  };
+
+  // List of fields that can be updated for Basic Information
+  const BASIC_INFO_FIELDS = [
+      "First Name", "Middle Name", "Last Name", "Ext. Name", 
+      "Birthday", "Marital Status", "Rel to Head", "PCN", 
+      "Disability", "Contacts", "Sex", "Solo Parent"
+  ];
+  
+  // List of fields for Grade Level
+  const GRADE_LEVEL_OPTIONS = [
+      "Day Care", "Kinder", "Grade 1", "Grade 2", "Grade 3", "Grade 4", "Grade 5", "Grade 6", 
+      "Grade 7 - Junior High School", "Grade 8 - Junior High School", "Grade 9 - Junior High School", 
+      "Grade 10/ 4th Year Junior High School", "Grade 11 - Senior High School", "Grade 12 - Senior High School",
+      "SPED Non Graded", "ALS - JHS", "ALS - SHS", "Kinder-Elem-ALS", "SHS Graduate"
+  ];
+
+  window.onload = function() {
+    // Populate the City/Municipality dropdown on load
+    populateCityMunicipality();
+    // Set the default view for dynamic update details (Initially hidden)
+    renderUpdateDetails(''); // Pass empty string to trigger default/hidden state
+
+    // Attach event listener to the "Update Request" button
+    document.getElementById('updateRequestBtn').addEventListener('click', showRequestForm);
+    
+    // Attach event listener to City/Municipality dropdown for dynamic Barangay loading
+    document.getElementById('cityMunicipality').addEventListener('change', populateBarangays);
+
+    // Attach listener for dynamic details rendering
+    document.getElementById('typeOfUpdate').addEventListener('change', (e) => {
+        renderUpdateDetails(e.target.value);
+    });
+
+    // Attach event listener to the form for submission
+    document.getElementById('updateRequestForm').addEventListener('submit', handleFormSubmission);
+    
+    // Attach listener for the new New Request button (opens modal)
+    document.getElementById('newRequestBtn').addEventListener('click', showSameHouseholdDialog);
+
+    // Attach listeners for modal buttons (Yes/No)
+    document.getElementById('modalYesBtn').addEventListener('click', () => handleNewRequest(true));
+    document.getElementById('modalNoBtn').addEventListener('click', () => handleNewRequest(false));
+    
+    // NEW: Attach listener for the BACK TO MENU button
+    document.getElementById('backToMenuBtn').addEventListener('click', goBackToMenu);
+  };
+
+  /**
+   * Dynamically changes the content of the Update/Request Details section
+   */
+  function renderUpdateDetails(updateType) {
+    const container = document.getElementById('updateDetailsContainer');
+    let content = '';
+    let hideContainer = false; // By default, show the container
+
+    // Use a switch statement to manage the different update types clearly
+    switch (updateType) {
+        
+        // --- TYPES REQUIRING NO DETAILS FIELD (User Request: NQD, Reativation, MovedOutHH, DuplicateHH) ---
+        case 'NQD':
+        case 'Reativation':
+        case 'MovedOutHH':
+        case 'DuplicateHH': 
+            content = '';
+            hideContainer = true;
+            break;
+
+        // --- TYPES REQUIRING SIMPLE TEXTAREA INPUT ---
+        case 'AdditionalMember':
+            content = `
+                <label for="updateDetailsTextarea" class="update-label">Update/Request Details<span style="color: red;">*</span></label>
+                <textarea id="updateDetailsTextarea" rows="4" required placeholder="Enter name of new member"></textarea>
+            `;
+            break;
+            
+        case 'ChangeAddress':
+            content = `
+                <label for="updateDetailsTextarea" class="update-label">Update/Request Details<span style="color: red;">*</span></label>
+                <textarea id="updateDetailsTextarea" rows="4" required placeholder="Enter new address"></textarea>
+            `;
+            break;
+            
+        // --- TYPES REQUIRING GRID/STRUCTURED INPUT ---
+        case 'BasicInformation':
+            content = `
+                <label class="update-label">Update/Request Details<span style="color: red;">*</span></label>
+                <div id="dynamicUpdateDetails" class="form-grid">
+                    
+                    <!-- ROW 1, COLUMN 1: Entry ID # -->
+                    <div class="form-group" style="margin-bottom: 0;">
+                        <label for="entryIdBasicInfo">Entry ID #<span style="color: red;">*</span></label>
+                        <input type="text" id="entryIdBasicInfo" required placeholder="Type Entry ID">
+                    </div>
+
+                    <!-- ROW 1, COLUMN 2: HH Member to be Updated -->
+                    <div class="form-group" style="margin-bottom: 0;">
+                        <label for="hhMemberToUpdate">HH Member to be Updated:<span style="color: red;">*</span></label>
+                        <input type="text" id="hhMemberToUpdate" required placeholder="Type Name">
+                    </div>
+                    
+                    <!-- ROW 2, COLUMN 1: Field to Update -->
+                    <div class="form-group" style="margin-bottom: 0;">
+                        <label for="fieldToUpdate">Field to Update:<span style="color: red;">*</span></label>
+                        <select id="fieldToUpdate" required>
+                            <option value="" disabled selected>Select Field</option>
+                            ${BASIC_INFO_FIELDS.map(field => `<option value="${field.replace(/\s/g, '')}">${field}</option>`).join('')}
+                        </select>
+                    </div>
+                    
+                    <!-- ROW 2, COLUMN 2: New Value -->
+                    <div class="form-group" style="margin-bottom: 0;">
+                        <label for="newValue">New Value:<span style="color: red;">*</span></label>
+                        <input type="text" id="newValue" required placeholder="Enter new value">
+                    </div>
+
+                </div>
+            `;
+            break;
+
+        case 'ChangeGrantee':
+            content = `
+                <label class="update-label">Update/Request Details<span style="color: red;">*</span></label>
+                <div id="dynamicUpdateDetails" class="form-grid">
+                    
+                    <!-- ROW 1, COLUMN 1: Entry ID # -->
+                    <div class="form-group" style="margin-bottom: 0;">
+                        <label for="entryId">Entry ID #<span style="color: red;">*</span></label>
+                        <input type="text" id="entryId" required placeholder="Enter ID number of New Grantee">
+                    </div>
+                    
+                    <!-- ROW 1, COLUMN 2: New Grantee -->
+                    <div class="form-group" style="margin-bottom: 0;">
+                        <label for="newGranteeName">New Grantee<span style="color: red;">*</span></label>
+                        <input type="text" id="newGranteeName" required placeholder="Enter New Grantee Name">
+                    </div>
+                    
+                    <!-- ROW 2, COLUMN 1: Mother Maiden Name -->
+                    <div class="form-group" style="margin-bottom: 0;">
+                        <label for="motherMaidenName">Mother Maiden Name<span style="color: red;">*</span></label>
+                        <input type="text" id="motherMaidenName" required placeholder="Enter Name">
+                    </div>
+                    
+                    <!-- ROW 2, COLUMN 2: Reason -->
+                    <div class="form-group" style="margin-bottom: 0;">
+                        <label for="changeReason">Reason<span style="color: red;">*</span></label>
+                        <select id="changeReason" required>
+                            <option value="" disabled selected>Select Reason</option>
+                            <option value="LongAbsence">Long Absence</option>
+                            <option value="Death">Death</option>
+                            <option value="Health">Health</option>
+                            <option value="GenderRelatedIssues">Gender Related Issues (VAWC)</option>
+                            <option value="GrievanceRelatedIssue">Grievance Related Issue</option>
+                        </select>
+                    </div>
+                </div>
+            `;
+            break;
+
+        case 'ChildrenReplacement':
+            content = `
+                <label class="update-label">Update/Request Details<span style="color: red;">*</span></label>
+                <div id="dynamicUpdateDetails" class="form-grid">
+                    
+                    <!-- ROW 1, COLUMN 1: Entry ID # (To be Replaced) - HINDI REQUIRED -->
+                    <div class="form-group" style="margin-bottom: 0;">
+                        <label for="entryIdReplaced">Entry ID # (To be Replaced)</label>
+                        <input type="text" id="entryIdReplaced" placeholder="Enter Entry ID">
+                    </div>
+
+                    <!-- ROW 1, COLUMN 2: Child to be Replaced -->
+                    <div class="form-group" style="margin-bottom: 0;">
+                        <label for="childToBeReplaced">Child to be Replaced<span style="color: red;">*</span></label>
+                        <input type="text" id="childToBeReplaced" required placeholder="Enter Selected Child Name">
+                    </div>
+                    
+                    <!-- ROW 2, COLUMN 1: Entry ID # (Replacement) - HINDI REQUIRED -->
+                    <div class="form-group" style="margin-bottom: 0;">
+                        <label for="entryIdReplacement">Entry ID # (Replacement)</label>
+                        <input type="text" id="entryIdReplacement" placeholder="Enter Entry ID">
+                    </div>
+
+                    <!-- ROW 2, COLUMN 2: Replacement Child -->
+                    <div class="form-group" style="margin-bottom: 0;">
+                        <label for="replacementChild">Replacement Child<span style="color: red;">*</span></label>
+                        <input type="text" id="replacementChild" required placeholder="Enter Replacement Child Name">
+                    </div>
+
+                </div>
+            `;
+            break;
+
+        case 'Deceased':
+            content = `
+                <label class="update-label">Update/Request Details<span style="color: red;">*</span></label>
+                <div id="dynamicUpdateDetails" class="form-grid">
+                    
+                    <!-- ROW 1, COLUMN 1: Entry ID # -->
+                    <div class="form-group" style="margin-bottom: 0;">
+                        <label for="entryIdDeceased">Entry ID #<span style="color: red;">*</span></label>
+                        <input type="text" id="entryIdDeceased" required placeholder="Type Entry ID">
+                    </div>
+                    
+                    <!-- ROW 1, COLUMN 2: Member Name -->
+                    <div class="form-group" style="margin-bottom: 0;">
+                        <label for="deceasedMemberName">Member Name<span style="color: red;">*</span></label>
+                        <input type="text" id="deceasedMemberName" required placeholder="Type Deceased Member Name">
+                    </div>
+                    
+                </div>
+            `;
+            break;
+
+        case 'EducationalInformation':
+            content = `
+                <label class="update-label">Update/Request Details<span style="color: red;">*</span></label>
+                <div id="dynamicUpdateDetails" class="form-grid">
+                    
+                    <!-- ROW 1, COLUMN 1: Entry ID # (REQUIRED) -->
+                    <div class="form-group" style="margin-bottom: 0;">
+                        <label for="entryIdEduInfo">Entry ID #<span style="color: red;">*</span></label>
+                        <input type="text" id="entryIdEduInfo" required placeholder="Type Entry ID">
+                    </div>
+
+                    <!-- ROW 1, COLUMN 2: Member Name (REQUIRED) -->
+                    <div class="form-group" style="margin-bottom: 0;">
+                        <label for="memberToUpdateEdu">Member Name<span style="color: red;">*</span></label>
+                        <input type="text" id="memberToUpdateEdu" required placeholder="Type Member Name">
+                    </div>
+                    
+                    <!-- ROW 2, COLUMN 1: Name of School (OPTIONAL) -->
+                    <div class="form-group" style="margin-bottom: 0;">
+                        <label for="schoolName">Name of School</label>
+                        <input type="text" id="schoolName" placeholder="Enter Updated School">
+                    </div>
+                    
+                    <!-- ROW 2, COLUMN 2: Grade Level (OPTIONAL) -->
+                    <div class="form-group" style="margin-bottom: 0;">
+                        <label for="gradeLevel">Grade Level</label>
+                        <select id="gradeLevel">
+                            <option value="" disabled selected>Select Grade Level</option>
+                            ${GRADE_LEVEL_OPTIONS.map(option => `<option value="${option}">${option}</option>`).join('')}
+                        </select>
+                    </div>
+
+                    <!-- ROW 3, COLUMN 1: LRN (OPTIONAL) -->
+                    <div class="form-group" style="margin-bottom: 0;">
+                        <label for="lrn">LRN</label>
+                        <input type="text" id="lrn" placeholder="Enter 12 digits Only" pattern="\\d{12}" maxlength="12">
+                    </div>
+                    
+                    <!-- ROW 3, COLUMN 2: Not Enrolled (dating Not Attending - OPTIONAL) -->
+                    <div class="form-group" style="margin-bottom: 0;">
+                        <label for="notAttendingReason">Not Enrolled</label>
+                        <input type="text" id="notAttendingReason" placeholder="Type Reason of NAS">
+                    </div>
+
+                </div>
+            `;
+            break;
+
+        case 'HealthInformation':
+            content = `
+                <label class="update-label">Update/Request Details<span style="color: red;">*</span></label>
+                <div id="dynamicUpdateDetails" class="form-grid">
+                    
+                    <!-- ROW 1, COLUMN 1: Entry ID # (REQUIRED) -->
+                    <div class="form-group" style="margin-bottom: 0;">
+                        <label for="entryIdHealthInfo">Entry ID #<span style="color: red;">*</span></label>
+                        <input type="text" id="entryIdHealthInfo" required placeholder="Type Entry ID">
+                    </div>
+
+                    <!-- ROW 1, COLUMN 2: Member Name (REQUIRED) -->
+                    <div class="form-group" style="margin-bottom: 0;">
+                        <label for="memberToUpdateHealth">Member Name<span style="color: red;">*</span></label>
+                        <input type="text" id="memberToUpdateHealth" required placeholder="Type Member Name">
+                    </div>
+                </div>
+                
+                <!-- ROW 2 (FULL WIDTH): Name of Health Center (REQUIRED) -->
+                <div class="form-group" style="margin-top: 15px;">
+                    <label for="healthCenterName">Name of Health Center<span style="color: red;">*</span></label>
+                    <input type="text" id="healthCenterName" required placeholder="Type Updated Health Facility"> 
+                </div>
+            `;
+            break;
+            
+        case 'SelectionDeselection':
+            content = `
+                <label class="update-label">Update/Request Details<span style="color: red;">*</span></label>
+                
+                <!-- REQUIRED ACTION FIELDS (First Action) -->
+                <div id="dynamicUpdateDetailsRequired" class="form-grid" style="margin-bottom: 15px; border: 1px solid #1976D2; padding: 10px; border-radius: 4px; background-color: #E3F2FD;">
+
+                    <div class="form-group" style="margin-bottom: 0;">
+                        <label for="actionRequired">Choose:<span style="color: red;">*</span></label>
+                        <select id="actionRequired" required>
+                            <option value="" disabled selected>Select Action</option>
+                            <option value="Selection">Selection</option>
+                            <option value="Deselection">Deselection</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group" style="margin-bottom: 0;">
+                        <label for="memberNameRequired">Member Name<span style="color: red;">*</span></label>
+                        <input type="text" id="memberNameRequired" required placeholder="Type Member Name">
+                    </div>
+                    <p style="grid-column: 1 / -1; font-style: italic; color: #0D47A1; margin-top: 5px; margin-bottom: 0;">Required fields for the first action.</p>
+                </div>
+
+                <!-- OPTIONAL ACTION FIELDS (Second Action - Placeholders in English) -->
+                <div id="dynamicUpdateDetailsOptional" class="form-grid" style="border: 1px solid #1B5E20; padding: 10px; border-radius: 4px; background-color: #E8F5E9;">
+
+                    <!-- ROW 1, COLUMN 1: Choose (OPTIONAL) -->
+                    <div class="form-group" style="margin-bottom: 0;">
+                        <label for="actionOptional">Choose:</label>
+                        <select id="actionOptional">
+                            <option value="" selected>Select Action (Optional)</option>
+                            <option value="Selection">Selection</option>
+                            <option value="Deselection">Deselection</option>
+                        </select>
+                    </div>
+
+                    <!-- ROW 1, COLUMN 2: Member Name (OPTIONAL) -->
+                    <div class="form-group" style="margin-bottom: 0;">
+                        <label for="memberNameOptional">Member Name</label>
+                        <input type="text" id="memberNameOptional" placeholder="Type Member Name (Optional)">
+                    </div>
+                    <p style="grid-column: 1 / -1; font-style: italic; color: #1B5E20; margin-top: 5px; margin-bottom: 0;">Optional fields for a second action.</p>
+                </div>
+            `;
+            break;
+
+        case 'WrongEntry':
+            content = `
+                <label class="update-label">Update/Request Details<span style="color: red;">*</span></label>
+                <div id="dynamicUpdateDetails" class="form-grid">
+                    
+                    <!-- ROW 1, COLUMN 1: Entry ID Number (REQUIRED) -->
+                    <div class="form-group" style="margin-bottom: 0;">
+                        <label for="entryIdWrongEntry">Entry ID Number<span style="color: red;">*</span></label>
+                        <input type="text" id="entryIdWrongEntry" required placeholder="Type Entry ID Number">
+                    </div>
+                    
+                    <!-- ROW 1, COLUMN 2: Member Name (REQUIRED) -->
+                    <div class="form-group" style="margin-bottom: 0;">
+                        <label for="memberNameWrongEntry">Member Name<span style="color: red;">*</span></label>
+                        <input type="text" id="memberNameWrongEntry" required placeholder="Type Member Name">
+                    </div>
+                    
+                </div>
+            `;
+            break;
+
+        case 'MovedOutMM':
+            let memberInputs = '';
+            for (let i = 1; i <= 5; i++) {
+                const isRequired = i === 1 ? 'required' : '';
+                const requiredStar = i === 1 ? '<span style="color: red;">*</span>' : '';
+    
+                memberInputs += `
+                    <!-- Member ${i} Header (Spanning full width) - BINABAAN ANG MARGINS -->
+                    <div style="grid-column: 1 / -1; margin-top: 5px; margin-bottom: 3px; border-bottom: 1px dashed #ccc; padding-bottom: 3px;">
+                        <p class="font-bold text-gray-700" style="color: #D32F2F;">Member ${i} ${i === 1 ? '(Required)' : ''}:</p>
+                    </div>
+                    
+                    <!-- Entry ID # -->
+                    <div class="form-group" style="margin-bottom: 0;">
+                        <label for="entryIdMM${i}">Entry ID #${requiredStar}</label>
+                        <input type="text" id="entryIdMM${i}" ${isRequired} placeholder="Type Entry ID">
+                    </div>
+                    
+                    <!-- Member Name -->
+                    <div class="form-group" style="margin-bottom: 0;">
+                        <label for="memberNameMM${i}">Member Name${requiredStar}</label>
+                        <input type="text" id="memberNameMM${i}" ${isRequired} placeholder="Type Member Name">
+                    </div>
+                `;
+            }
+    
+            content = `
+                <label class="update-label">Update/Request Details<span style="color: red;">*</span></label>
+                <!-- BINABAAN ANG GAP NG GRID SA 5px -->
+                <div id="dynamicUpdateDetails" class="form-grid" style="gap: 5px;">
+                    ${memberInputs}
+                </div>
+            `;
+            break;
+            
+        case 'DuplicateMM':
+            content = `
+                <label class="update-label">Update/Request Details<span style="color: red;">*</span></label>
+                <div id="dynamicUpdateDetails" class="form-grid">
+                    
+                    <!-- ROW 1, COLUMN 1: Entry ID # (REQUIRED) -->
+                    <div class="form-group" style="margin-bottom: 0;">
+                        <label for="entryIdDuplicateMM">Entry ID #<span style="color: red;">*</span></label>
+                        <input type="text" id="entryIdDuplicateMM" required placeholder="Type Entry # of Member to be Delisted">
+                    </div>
+    
+                    <!-- ROW 1, COLUMN 2: Member Name (REQUIRED) -->
+                    <div class="form-group" style="margin-bottom: 0;">
+                        <label for="memberNameDuplicateMM">Member Name<span style="color: red;">*</span></label>
+                        <input type="text" id="memberNameDuplicateMM" required placeholder="Type Member Name to be Delisted">
+                    </div>
+                    
+                </div>
+            `;
+            break;
+            
+        case 'ChangeGrantee':
+            content = `
+                <label class="update-label">Update/Request Details<span style="color: red;">*</span></label>
+                <div id="dynamicUpdateDetails" class="form-grid">
+                    
+                    <!-- ROW 1, COLUMN 1: Entry ID # -->
+                    <div class="form-group" style="margin-bottom: 0;">
+                        <label for="entryId">Entry ID #<span style="color: red;">*</span></label>
+                        <input type="text" id="entryId" required placeholder="Enter ID number of New Grantee">
+                    </div>
+                    
+                    <!-- ROW 1, COLUMN 2: New Grantee -->
+                    <div class="form-group" style="margin-bottom: 0;">
+                        <label for="newGranteeName">New Grantee<span style="color: red;">*</span></label>
+                        <input type="text" id="newGranteeName" required placeholder="Enter New Grantee Name">
+                    </div>
+                    
+                    <!-- ROW 2, COLUMN 1: Mother Maiden Name -->
+                    <div class="form-group" style="margin-bottom: 0;">
+                        <label for="motherMaidenName">Mother Maiden Name<span style="color: red;">*</span></label>
+                        <input type="text" id="motherMaidenName" required placeholder="Enter Name">
+                    </div>
+                    
+                    <!-- ROW 2, COLUMN 2: Reason -->
+                    <div class="form-group" style="margin-bottom: 0;">
+                        <label for="changeReason">Reason<span style="color: red;">*</span></label>
+                        <select id="changeReason" required>
+                            <option value="" disabled selected>Select Reason</option>
+                            <option value="LongAbsence">Long Absence</option>
+                            <option value="Death">Death</option>
+                            <option value="Health">Health</option>
+                            <option value="GenderRelatedIssues">Gender Related Issues (VAWC)</option>
+                            <option value="GrievanceRelatedIssue">Grievance Related Issue</option>
+                        </select>
+                    </div>
+                </div>
+            `;
+            break;
+            
+        default:
+            // Handles initial load and unselected state
+            content = ''; 
+            hideContainer = true;
+            break;
+    }
+
+    container.innerHTML = content;
+    
+    // Control visibility of the whole container based on the update type
+    container.style.display = hideContainer ? 'none' : 'block';
+  }
+
+  /**
+   * Populates the City/Municipality dropdown with sorted Tarlac locations.
+   */
+  function populateCityMunicipality() {
+    const select = document.getElementById('cityMunicipality');
+    
+    // TARLAC_LOCATIONS is already sorted alphabetically
+    TARLAC_LOCATIONS.forEach(location => { 
+      const option = document.createElement('option');
+      // Use slugified name as the key/value for easy mapping to TARLAC_BARANGAYS object
+      option.value = location.replace(/\s/g, '_'); 
+      option.textContent = location;
+      select.appendChild(option);
+    });
+  }
+  
+  /**
+   * Clears the Barangay dropdown and populates it based on the selected City/Municipality.
+   */
+  function populateBarangays() {
+    const citySelect = document.getElementById('cityMunicipality');
+    const barangaySelect = document.getElementById('barangay');
+    const selectedCityKey = citySelect.value;
+    
+    // 1. Clear current options
+    barangaySelect.innerHTML = '';
+    
+    // 2. Add the default "Select Barangay" option (required field placeholder)
+    let defaultOption = document.createElement('option');
+    defaultOption.value = "";
+    defaultOption.textContent = "Select Barangay";
+    defaultOption.disabled = true;
+    defaultOption.selected = true;
+    barangaySelect.appendChild(defaultOption);
+
+    // 3. Populate based on the selected City/Municipality
+    const barangays = TARLAC_BARANGAYS[selectedCityKey];
+    
+    if (barangays) {
+        barangays.forEach(barangay => {
+            const option = document.createElement('option');
+            option.value = barangay.replace(/\s/g, '_');
+            option.textContent = barangay;
+            barangaySelect.appendChild(option);
+        });
+    }
+  }
+
+  /**
+   * Function to switch view from main buttons to the Update Request form.
+   */
+  function showRequestForm() {
+    document.getElementById('mainView').style.display = 'none';
+    document.getElementById('requestFormView').style.display = 'block';
+  }
+
+  /**
+   * Function to switch view from Update Request form back to main buttons.
+   * This is the function attached to the BACK TO MENU button.
+   */
+  function goBackToMenu() {
+    // 1. Reset the form fields (clear all) before going back to ensure a clean slate
+    resetFormFields(false); 
+    
+    // 2. Switch view
+    document.getElementById('requestFormView').style.display = 'none';
+    document.getElementById('mainView').style.display = 'block';
+    
+    // 3. Clear the output message on the main view
+    document.getElementById('output').innerHTML = '';
+  }
+
+  /**
+   * Handles the form submission (currently simulates the loading effect).
+   */
+  function handleFormSubmission(e) {
+    e.preventDefault(); // Iwasan ang default form submission (page reload)
+    
+    const submitBtn = document.getElementById('submitBtn');
+    
+    // Disable button and change text to 'Submitting...'
+    submitBtn.textContent = "Submitting...";
+    submitBtn.disabled = true;
+    submitBtn.style.backgroundColor = '#66BB6A'; // Palitan ng lighter green habang naglo-load
+    submitBtn.style.boxShadow = '0 3px 0 0 #388E3C';
+    submitBtn.style.transform = 'translateY(2px)';
+
+    // Simulation ng network request (3 seconds)
+    setTimeout(() => {
+        // Change text to 'Submitted!'
+        submitBtn.textContent = "Submitted!";
+        submitBtn.style.backgroundColor = '#4CAF50'; // Green kapag success
+        submitBtn.style.boxShadow = '0 5px 0 0 #388E3C';
+        submitBtn.style.transform = 'translateY(0)';
+        
+        // Mag-reset pabalik sa 'SUBMIT!' pagkatapos ng 2 seconds
+        setTimeout(() => {
+            submitBtn.textContent = "SUBMIT!";
+            submitBtn.disabled = false;
+            // Ibalik ang orihinal na red styling
+            submitBtn.style.backgroundColor = '#D32F2F';
+            submitBtn.style.boxShadow = '0 5px 0 0 #B71C1C';
+        }, 2000); 
+
+    }, 3000);
+  }
+  
+  /**
+   * Shows the custom modal/dialog asking "Same Household?".
+   */
+  function showSameHouseholdDialog() {
+      document.getElementById('sameHouseholdModal').style.display = 'flex';
+  }
+
+  /**
+   * Handles the selection from the "Same Household?" modal.
+   * @param {boolean} isSameHousehold - True if 'Yes' was clicked, false if 'No'.
+   */
+  function handleNewRequest(isSameHousehold) {
+      // 1. Hide the modal
+      document.getElementById('sameHouseholdModal').style.display = 'none';
+
+      // 2. Reset the form based on user choice
+      resetFormFields(isSameHousehold);
+  }
+  
+  /**
+   * Resets all fields in the Update Request form.
+   * If sameHousehold is true, it preserves City/Municipality, Barangay, HH ID, and Grantee Name.
+   * @param {boolean} sameHousehold - True to keep household identification fields, false to clear all.
+   */
+  function resetFormFields(sameHousehold) {
+    const updateTypeSelect = document.getElementById('typeOfUpdate');
+    const outputDiv = document.getElementById('output');
+    
+    // 1. Clear Update Type and render default view (which is hidden)
+    updateTypeSelect.value = '';
+    renderUpdateDetails(''); // Reset to hidden state
+
+    // 2. Clear Remarks
+    document.getElementById('remarks').value = '';
+
+    if (!sameHousehold) {
+        // 3. Clear ALL fields (Different Household)
+        
+        // A. Clear Location and Grantee Info
+        const citySelect = document.getElementById('cityMunicipality');
+        const barangaySelect = document.getElementById('barangay');
+        const hhIdInput = document.getElementById('householdId');
+        const granteeNameInput = document.getElementById('granteeName');
+
+        citySelect.value = '';
+        
+        // Reset Barangay select to default (since City is cleared)
+        barangaySelect.innerHTML = '<option value="" disabled selected>Select Barangay</option>';
+        
+        hhIdInput.value = '';
+        granteeNameInput.value = '';
+
+        outputDiv.innerHTML = `<span style="color: #4CAF50; font-weight: bold;">Form reset successful! Ready for a completely new request.</span>`;
+    } else {
+        // 3. Only clear Type of Update, Dynamic Details, and Remarks (Same Household)
+        // Location and Grantee fields are preserved.
+        
+        // We need to re-select the default option for Type of Update to trigger validation if needed
+        updateTypeSelect.value = '';
+        updateTypeSelect.options[0].selected = true; // Selects the 'Select Type of Update' option
+        
+        outputDiv.innerHTML = `<span style="color: #4CAF50; font-weight: bold;">Form reset successful! Ready for a new request for the same household.</span>`;
+    }
+
+    // Ensure the form top is visible after reset
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    
+  }
+</script>
+
+</body>
+</html>
+
+
